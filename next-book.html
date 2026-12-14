@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Next Book in Wonderland</title>
+<meta name="claude:search" content="Your Next Book in Wonderland is a book recommendation tool. Type a book you love and get one suggested next read with a short reason why it fits, optionally narrow the pick by genre, see mood tags and earlier picks, switch between light and dark mode, and ask for another suggestion if it isn’t right. Styled after Alice’s Adventures in Wonderland, with a playing-card result and a checkerboard floor. Designed to be accessible with keyboard, screen reader and dark mode support.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#DDEFEC; --surface:#FFFFFF; --text:#1F1B2E; --muted:#443F5C; --accent:#A3122B; --on-accent:#FFFFFF; --border:#5E4B7A; --error:#9B1C1C;
+  --serif:"IM Fell English",Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#1B1030;--surface:#2A1B45;--text:#F3ECFF;--muted:#C9BEE6;--accent:#FF8FA3;--on-accent:#2A0A14;--border:#B9A5E0;--error:#FFB0B0;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#1B1030;--surface:#2A1B45;--text:#F3ECFF;--muted:#C9BEE6;--accent:#FF8FA3;--on-accent:#2A0A14;--border:#B9A5E0;--error:#FFB0B0;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1.125rem/1.6 var(--sans)}
+main{max-width:40rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font:italic 400 clamp(2.2rem,8vw,3.4rem)/1.08 var(--serif);margin:0 0 .75rem}
+.watch{display:block;width:3rem;height:auto;margin-bottom:.75rem;color:var(--accent)}
+.toggle{display:block;margin:0 0 1rem auto;min-height:2.75rem;padding:.4rem 1rem;font-size:1rem}
+.toggle[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;margin:0 0 1.5rem;padding:0}
+.tags:empty{display:none}
+.tags li{border:2px solid var(--border);border-radius:2rem;padding:.1rem .85rem;font-size:1rem}
+details{margin-top:1.5rem}
+summary{cursor:pointer;font-weight:600;min-height:2.75rem;display:flex;align-items:center}
+details ul{margin:.25rem 0 0;padding-left:1.25rem}
+.lede{color:var(--muted);margin:0 0 2rem;max-width:34rem}
+label{display:block;font-weight:600;margin-bottom:.4rem}
+.hint{display:block;font-weight:400;color:var(--muted);font-size:1rem}
+input,select{width:100%;font:inherit;color:var(--text);background:var(--surface);border:2px solid var(--border);border-radius:.5rem;padding:.8rem 1rem;min-height:3rem}
+.field{margin-bottom:1.25rem}
+button{font:inherit;font-weight:600;min-height:3rem;padding:.7rem 1.5rem;border-radius:.5rem;border:2px solid var(--accent);cursor:pointer}
+.primary{background:var(--accent);color:var(--on-accent)}
+.secondary{background:transparent;color:var(--accent)}
+button:disabled{opacity:.6;cursor:progress}
+:focus-visible{outline:3px solid var(--text);outline-offset:3px;box-shadow:0 0 0 6px var(--accent)}
+.error{color:var(--error);font-weight:600;margin:.5rem 0 0}
+#status{min-height:1.6em;margin:1rem 0 0;color:var(--muted)}
+#result{margin-top:2rem}
+.book{--suit:"♥";position:relative;background:var(--surface);border:3px solid var(--accent);outline:2px solid var(--accent);outline-offset:-10px;border-radius:1rem;padding:3rem 2rem 3rem}
+.book::before,.book::after{content:var(--suit);content:var(--suit) / "";position:absolute;font-size:1.6rem;line-height:1;color:var(--suitcolor,var(--accent))}
+.book::before{top:1rem;left:1.25rem}
+.book::after{bottom:1rem;right:1.25rem;transform:rotate(180deg)}
+.book h2{font:400 clamp(1.8rem,5.5vw,2.5rem)/1.15 var(--serif);margin:0 0 .25rem}
+.author{margin:0 0 1rem;color:var(--muted)}
+.why{margin:0 0 1.5rem}
+.row{display:flex;flex-wrap:wrap;gap:.75rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.book{animation:fall .6s ease-out}.grin{animation:fade 1.2s ease-out .6s both}@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes fall{from{opacity:0;transform:translateY(-2rem) rotate(-4deg)}to{opacity:1;transform:none}}}
+.grin{display:block;width:8rem;height:auto;margin:1.5rem 0 0 auto;color:var(--accent)}
+.floor{height:3rem;margin-top:3rem;border:2px solid var(--text);background:repeating-conic-gradient(var(--text) 0 25%,var(--surface) 0 50%) 0 0/3rem 3rem}
+@media print{button,form,.floor{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <button class="secondary toggle" id="theme" type="button" aria-pressed="false">Dark mode</button>
+  <svg class="watch" aria-hidden="true" viewBox="0 0 48 56" focusable="false"><circle cx="24" cy="34" r="19" fill="none" stroke="currentColor" stroke-width="3"/><rect x="20" y="3" width="8" height="9" rx="2" fill="currentColor"/><path d="M24 34V22M24 34l8 5" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+  <h1>Your Next Book in Wonderland</h1>
+  <p class="lede">Tell us a book you loved, and we’ll send you tumbling down the rabbit hole to your next read, with a reason it fits.</p>
+
+  <form id="form" novalidate>
+    <div class="field">
+      <label for="title">A book you like <span class="hint" id="t-hint">Title is required. Add the author if the title is common.</span></label>
+      <input id="title" name="title" type="text" autocomplete="off" aria-describedby="t-hint err" required>
+      <p class="error" id="err" hidden></p>
+    </div>
+    <div class="field">
+      <label for="genre">Genre <span class="hint" id="g-hint">Optional. Choose a genre to get a pick from it, even if your book is from a different one.</span></label>
+      <select id="genre" name="genre" aria-describedby="g-hint">
+        <option value="">Any genre</option>
+        <optgroup label="Fiction">
+          <option>Literary fiction</option><option>Mystery and thriller</option><option>Science fiction</option><option>Fantasy</option><option>Romance</option><option>Historical fiction</option><option>Horror</option><option>Young adult</option>
+        </optgroup>
+        <optgroup label="Nonfiction">
+          <option>Biography and memoir</option><option>History</option><option>Science and nature</option><option>Psychology and self-improvement</option><option>Essays</option>
+        </optgroup>
+      </select>
+    </div>
+    <button class="primary" id="go" type="submit">Find my next book</button>
+  </form>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="result" aria-labelledby="result-h" hidden tabindex="-1">
+    <h2 class="sr" id="result-h">Your recommendation</h2>
+    <div class="book">
+      <h2 id="r-title"></h2>
+      <p class="author" id="r-author"></p>
+      <p class="why" id="r-why"></p>
+      <ul class="tags" id="r-tags" aria-label="What it shares with your book"></ul>
+      <div class="row">
+        <button class="secondary" id="another" type="button">Suggest a different book</button>
+      </div>
+    </div>
+    <details id="history" hidden>
+      <summary>Earlier picks</summary>
+      <ul id="h-list"></ul>
+    </details>
+    <svg class="grin" aria-hidden="true" viewBox="0 0 160 70" focusable="false"><ellipse cx="42" cy="10" rx="10" ry="6" fill="currentColor"/><ellipse cx="118" cy="10" rx="10" ry="6" fill="currentColor"/><path d="M8 28Q80 86 152 28Q80 52 8 28Z" fill="currentColor"/><path d="M30 40Q80 62 130 40" fill="none" stroke="var(--bg)" stroke-width="2"/></svg>
+  </section>
+  <div class="floor" aria-hidden="true"></div>
+</main>
+
+<script>
+(function(){
+  var form=document.getElementById('form'), input=document.getElementById('title'), err=document.getElementById('err'),
+      go=document.getElementById('go'), statusEl=document.getElementById('status'), result=document.getElementById('result'),
+      another=document.getElementById('another'), genreEl=document.getElementById('genre'), seen=[], picks=[], liked='', sample=null, busy=false;
+
+
+  var root=document.documentElement, themeBtn=document.getElementById('theme');
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+  function isDark(){ return root.dataset.theme ? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function syncTheme(){ themeBtn.setAttribute('aria-pressed',String(isDark())); }
+  var savedTheme=store('nb-theme'); if(savedTheme==='dark'||savedTheme==='light') root.dataset.theme=savedTheme;
+  var savedGenre=store('nb-genre'); if(savedGenre){ genreEl.value=savedGenre; }
+  syncTheme();
+  themeBtn.addEventListener('click',function(){ root.dataset.theme=isDark()?'light':'dark'; store('nb-theme',root.dataset.theme); syncTheme(); });
+
+  function setErr(msg){ err.hidden=!msg; err.textContent=msg||''; input.setAttribute('aria-invalid',msg?'true':'false'); }
+  function setBusy(b){ busy=b; go.disabled=b; another.disabled=b; }
+
+  var GENRES={'Literary fiction':'literary fiction','Mystery and thriller':'mystery','Science fiction':'science fiction','Fantasy':'fantasy','Romance':'romance','Historical fiction':'historical fiction','Horror':'horror','Young adult':'young adult fiction','Biography and memoir':'biography','History':'history','Science and nature':'science','Psychology and self-improvement':'psychology','Essays':'essays'};
+  var JUNK=/accessible|protected daisy|in library|large type|^fiction$|^nyt|reading level|new york times|translation|^juvenile|specimen|open library|lending library|internet archive/i;
+  var FIELDS='key,title,author_name,subject,first_publish_year';
+  var LINES=['Falling down the rabbit hole to find your next book…','Following the White Rabbit to your next book…','Asking the Caterpillar for advice…','Setting a place at the tea party for your next book…'];
+
+  function api(q,limit){
+    return fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit='+limit+'&fields='+FIELDS)
+      .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); })
+      .then(function(j){ return j.docs||[]; });
+  }
+  function clean(doc){
+    var out=[], used={};
+    (doc.subject||[]).forEach(function(s){
+      s=String(s).trim().toLowerCase();
+      if(s.length>2&&s.length<=32&&!/\d/.test(s)&&!JUNK.test(s)&&!used[s]){ used[s]=1; out.push(s); }
+    });
+    return out;
+  }
+
+  async function recommend(){
+    if(busy) return;
+    setBusy(true); statusEl.textContent=LINES[Math.floor(Math.random()*LINES.length)];
+    try{
+      var found=await api(liked,5);
+      var src=found.filter(function(d){ return d.subject&&d.subject.length; })[0]||found[0];
+      if(!src) throw {code:'nofind'};
+      var subs=clean(src).slice(0,12);
+      if(!subs.length) throw {code:'nosubj'};
+      var g=GENRES[genreEl.value]||'';
+      var queries=subs.slice(0,3).map(function(s){ return g?'subject:"'+g+'" AND subject:"'+s+'"':'subject:"'+s+'"'; });
+      if(g) queries.push('subject:"'+g+'"');
+      var lists=await Promise.all(queries.map(function(q){ return api(q,40).catch(function(){ return []; }); }));
+      var srcTitle=(src.title||'').toLowerCase(), srcAuthor=((src.author_name||[])[0]||'').toLowerCase(), pool={};
+      lists.forEach(function(l){ l.forEach(function(d){
+        var t=(d.title||'').trim(); if(!t||!d.author_name||!d.author_name.length) return;
+        var k=t.toLowerCase();
+        if(k===srcTitle||seen.indexOf(t)>-1||d.author_name[0].toLowerCase()===srcAuthor) return;
+        var shared=clean(d).filter(function(s){ return subs.indexOf(s)>-1; });
+        if(!shared.length&&!g) return;
+        if(!pool[k]||pool[k].shared.length<shared.length) pool[k]={doc:d,shared:shared};
+      }); });
+      var ranked=Object.keys(pool).map(function(k){ return pool[k]; }).sort(function(a,b){ return b.shared.length-a.shared.length; }).slice(0,6);
+      if(!ranked.length) throw {code:'none'};
+      var pick=ranked[Math.floor(Math.random()*Math.min(ranked.length,4))], d=pick.doc, shared=pick.shared.slice(0,4);
+      var title=d.title.trim(), author=d.author_name[0];
+      var why=shared.length?'Like “'+src.title+'”, it is filed under '+shared.join(', ')+'.':'A '+g+' book from the same corner of the library as “'+src.title+'”.';
+      if(d.first_publish_year) why+=' First published in '+d.first_publish_year+'.';
+
+      var suits=[['♥','var(--accent)'],['♦','var(--accent)'],['♠','var(--text)'],['♣','var(--text)']], su=suits[Math.floor(Math.random()*4)], card=document.querySelector('.book');
+      card.style.setProperty('--suit','"'+su[0]+'"'); card.style.setProperty('--suitcolor',su[1]);
+      document.getElementById('r-title').textContent=title;
+      document.getElementById('r-author').textContent='by '+author;
+      document.getElementById('r-why').textContent=why;
+      var tg=document.getElementById('r-tags'); tg.textContent='';
+      shared.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; tg.appendChild(li); });
+      var hl=document.getElementById('h-list'); hl.textContent='';
+      picks.slice().reverse().forEach(function(p){ var li=document.createElement('li'); li.textContent=p; hl.appendChild(li); });
+      document.getElementById('history').hidden=!picks.length;
+      picks.push(title+' by '+author); seen.push(title);
+      result.hidden=false; statusEl.textContent='Recommendation ready: '+title+'.';
+      result.focus();
+    }catch(e){
+      statusEl.textContent=''; result.hidden=true;
+      var m=e&&e.code;
+      setErr(m==='nofind'?'We couldn’t find that book. Check the spelling, or add the author after the title.':
+             m==='nosubj'?'We found that book but know too little about it to match. Try another book you like.':
+             m==='none'?'We couldn’t find a match. Try a different genre, or another book you like.':
+             'We couldn’t reach the book catalog. Check your internet connection and try again.');
+      input.focus();
+    }
+    setBusy(false);
+  }
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); setErr('');
+    var v=input.value.trim();
+    if(!v){ setErr('Enter a book title to get a recommendation.'); input.focus(); return; }
+    if(v!==liked){ seen=[]; picks=[]; }
+    liked=v; store('nb-genre',genreEl.value); recommend();
+  });
+  another.addEventListener('click',recommend);
+})();
+</script>
+</body>
+</html>
